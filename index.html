@@ -787,9 +787,14 @@ function MerchantExchange() {
         .mx-wordmark { color: var(--paper); font-size: 16px; letter-spacing: 3px; font-weight: 600; text-transform: uppercase; }
         .mx-wordmark span { color: var(--brass-light); }
         .mx-nav { display: flex; gap: 4px; background: var(--ink-2); padding: 4px; border-radius: 999px; }
-        .mx-nav button { background: transparent; border: none; color: #A9AFBC; font-size: 16px; font-weight: 600; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all .15s ease; letter-spacing: .3px; }
+        .mx-nav button { background: transparent; border: none; color: #A9AFBC; font-size: 16px; font-weight: 600; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: all .15s ease; letter-spacing: .3px; white-space: nowrap; }
         .mx-nav button:hover { color: var(--paper); }
         .mx-nav button.active { background: var(--brass); color: var(--ink); }
+        @media (max-width: 720px) {
+          .mx-header { padding: 10px 14px; }
+          .mx-nav { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; border-radius: 16px; }
+          .mx-nav button { width: 100%; padding: 11px 6px; font-size: 15px; text-align: center; }
+        }
 
         .mx-body { max-width: 1320px; margin: 0 auto; padding: 16px 16px 36px; }
 
