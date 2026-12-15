@@ -398,6 +398,9 @@ function MerchantExchange() {
   const [adminAuthed, setAdminAuthed] = useState(false);
   const [passInput, setPassInput] = useState('');
   const [passError, setPassError] = useState('');
+  const [adminPasscode, setAdminPasscode] = useState(ADMIN_PASSCODE);
+  const [newPasscode, setNewPasscode] = useState('');
+  const [passMsg, setPassMsg] = useState('');
   const [adminForm, setAdminForm] = useState(emptyForm);
   const [adminFormErrors, setAdminFormErrors] = useState({});
   const [adminAddState, setAdminAddState] = useState('idle');
@@ -450,6 +453,7 @@ function MerchantExchange() {
       try { const r = await window.storage.get('hero-video-config', true); if (r && r.value) video = JSON.parse(r.value); } catch (e) {}
       try { const r = await window.storage.get('host-flyer-config', true); if (r && r.value) flyer = JSON.parse(r.value); } catch (e) {}
       try { const r = await window.storage.get('explainer-video-config', true); if (r && r.value) setExplainerVideo(JSON.parse(r.value)); } catch (e) {}
+      try { const r = await window.storage.get('admin-passcode', true); if (r && r.value) setAdminPasscode(r.value); } catch (e) {}
 
       if (!call) { call = { url: '', label: 'Weekly Live Call', note: '' }; try { await window.storage.set('live-call-config', JSON.stringify(call), true); } catch (e) {} }
       if (!contract) { contract = { text: DEFAULT_CONTRACT_TEXT, updatedAt: new Date().toISOString() }; try { await window.storage.set('contract-template', JSON.stringify(contract), true); } catch (e) {} }
@@ -595,8 +599,16 @@ function MerchantExchange() {
   }
 
   function handleAdminLogin() {
-    if (passInput === ADMIN_PASSCODE) { setAdminAuthed(true); setPassError(''); }
+    if (passInput && passInput === adminPasscode) { setAdminAuthed(true); setPassError(''); setPassInput(''); }
     else setPassError('Incorrect passcode.');
+  }
+
+  async function handlePasscodeChange() {
+    const v = newPasscode.trim();
+    if (v.length < 4) { setPassMsg('Use at least 4 characters.'); return; }
+    const res = await window.storage.set('admin-passcode', v, true);
+    if (res) { setAdminPasscode(v); setNewPasscode(''); setPassMsg('Passcode updated — use it next time you sign in.'); }
+    else setPassMsg('Could not save the new passcode. Try again.');
   }
 
   async function approveMember(id) {
@@ -1544,7 +1556,6 @@ function MerchantExchange() {
             <input type="password" value={passInput} onChange={e => setPassInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAdminLogin()} placeholder="Passcode" />
             {passError && <div className="field-error" style={{ justifyContent: 'center' }}>{passError}</div>}
             <div style={{ marginTop: 14 }}><button className="btn-primary" onClick={handleAdminLogin}>Enter</button></div>
-            <p className="field-hint" style={{ marginTop: 16 }}>Demo passcode: exchange2026 — a placeholder gate for the prototype, not real authentication. Replace with proper login before handling real member data.</p>
           </div>
         )}
 
@@ -1905,6 +1916,16 @@ function MerchantExchange() {
                 </div>
               ))
             )}
+
+            <div className="section-head" style={{ marginTop: 36 }}><h2 className="section-title display"><Icon name="key" size={16} style={{ verticalAlign: -3, marginRight: 6 }} />Admin passcode</h2></div>
+            <div className="panel" style={{ maxWidth: 560, marginBottom: 20 }}>
+              <p className="field-hint" style={{ marginTop: 0, marginBottom: 10 }}>Set a new passcode for signing in to this Admin area. It replaces the current one from the next sign-in.</p>
+              <div className="sign-row">
+                <input type="password" value={newPasscode} onChange={e => setNewPasscode(e.target.value)} onKeyDown={e => e.key === 'Enter' && handlePasscodeChange()} placeholder="New passcode" />
+                <button className="btn-primary" disabled={!newPasscode.trim()} onClick={handlePasscodeChange}><Icon name="key" size={14} /> Update passcode</button>
+              </div>
+              {passMsg && <p className="field-hint" style={{ marginTop: 10 }}>{passMsg}</p>}
+            </div>
           </>
         )}
       </div>
